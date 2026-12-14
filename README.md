@@ -35,7 +35,9 @@ src/analysis.js 在本地 Worker 中计算频谱、能量包络、瞬态和速�
 
 ## 开发
 
-使用 Node.js 和 npm。在本目录运行 `npm ci` 安装依赖，`npm run dev` 启动 http://127.0.0.1:5173 。修改 src 后刷新浏览器即可预览。运行 `npm run build` 重新生成单文件网页。
+使用 Node.js 和 npm。在本目录运行 `npm ci` 安装依赖，`npm run dev` 启动 http://127.0.0.1:5173 。修改 src 后刷新浏览器即可预览。运行 `npm run build` 会同时生成根目录的离线版 `index.html` 和用于部署的 `public/index.html`。
+
+在 Vercel 导入仓库时，项目根目录保留为仓库根目录，框架选择 Other。`vercel.json` 指定构建命令 `npm run build` 和输出目录 `public`。部署时只发布该目录中的静态页面。
 
 运行 `npm test` 使用 Playwright 和本机 Chrome 测试已构建的网页。默认读取 Windows Chrome 安装位置，其他环境请用 CHROME_PATH 指定浏览器可执行文件。测试截图位于 checks 目录。
 
