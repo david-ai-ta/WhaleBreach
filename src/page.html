@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pelagos — Humpback Whale</title>
+<style>/*css*/</style>
+</head>
+<body>
+<canvas id="view" aria-label="Interactive humpback whale. Drag to orbit, scroll to zoom or tap to start a breach."></canvas>
+<div class="shade"></div>
+<header>
+<div class="brand"><svg viewBox="0 0 62 40" width="50" height="35" fill="currentColor"><path d="M30 36C27 26 23 24 15 22 7 20 4 14 1 3c7 6 19 1 30 14C42 4 53 9 61 3c-3 11-6 17-14 19-8 2-12 4-15 14h-2Z"/><path fill="#202831" d="M31 26C26 15 18 13 8 11c10 4 17 5 23 15m0 0C36 15 44 13 54 11c-10 4-17 5-23 15"/></svg>PELAGOS</div>
+<nav>
+<button class="glass" id="weather" role="switch" aria-checked="false" title="切换风暴天气，包含闪电" data-icon="cloud">风暴</button>
+<button class="glass" id="sound" title="开启海浪与雷声" data-icon="mute"></button>
+<button class="glass" id="settings" title="Scene settings" data-icon="sliders" aria-expanded="false"></button>
+<button class="glass" id="full" title="Fullscreen" data-icon="expand"></button>
+</nav>
+<section id="panel" hidden>
+<div class="panelHead">场景设置<button id="close" title="关闭" data-icon="close"></button></div>
+<label class="themeRow">场景主题<select id="theme">
+<option value="auto">自动天气</option><option value="sun">日落海洋</option><option value="storm">雷雨风暴</option><option value="glow">荧光夜海</option><option value="deep">深海水母</option></select></label>
+<label class="themeRow">小船航线<select id="route">
+<option value="auto">自动巡航</option><option value="circle">环形绕行</option><option value="oval">椭圆巡游</option><option value="weave">蛇形绕行</option><option value="spiral">螺旋收放</option>
+</select></label>
+<label class="themeRow">鲸鱼动作<select id="action">
+<option value="auto">自动编排</option><option value="breach">腾跃出水</option><option value="roll">侧翻跃出</option><option value="lunge">低空前扑</option><option value="rise">竖直探头</option>
+</select></label>
+<div id="reactControls" hidden>
+<label>音乐灵敏度 <output id="gainOut"></output><input type="range" id="gain" min=".25" max="2" value="1" step=".05"></label>
+<label>低频增强 <output id="lowOut"></output><input type="range" id="low" min="0" max="2" value="1" step=".05"></label>
+<label>跃海最短间隔 <output id="gapOut"></output><input type="range" id="gap" min="12" max="60" value="20" step="1"></label>
+<label>节拍闪电强度 <output id="boltOut"></output><input type="range" id="bolt" min="0" max="1" value=".75" step=".05"></label>
+<button id="unload">退出音乐模式</button>
+</div>
+<label>生物荧光 <output id="glowOut"></output><input type="range" id="glow" min="0" max="2" value="1" step=".05"></label>
+<div class="divider"></div>
+<div class="toggle">风暴天气<button role="switch" aria-checked="false" id="storm" title="风暴天气"></button></div>
+<div id="weatherControls" hidden>
+<label>风暴强度 <output id="powerOut"></output><input type="range" id="power" min=".15" max="1" step=".05" value="1"></label>
+<label>雨量 <output id="rainOut"></output><input type="range" id="rain" min="0" max="1" step=".05" value=".85"></label>
+<div class="toggle">闪电<button role="switch" aria-checked="true" id="lightning" title="闪电"></button></div>
+<div id="lightControls">
+<label>闪电间隔 <output id="intervalOut"></output><input type="range" id="interval" min="3" max="18" step="1" value="6"></label>
+<button id="strike" data-icon="cloud">立即闪电</button>
+</div>
+</div>
+<small id="warning">闪电包含强光，可独立关闭</small>
+<div class="divider"></div>
+<label>海浪强度 <output id="waveOut"></output><input type="range" id="wave" min="0.15" max="2" step=".05" value="1"></label>
+<label>播放速度 <output id="speedOut"></output><input type="range" id="speed" min=".1" max="2" step=".05" value="1"></label>
+<label id="sunLabel">太阳高度 <output id="sunOut"></output><input type="range" id="sun" min="0" max="28" step=".5" value="5"></label>
+<button id="hidePanel">隐藏控制栏 · H</button>
+</section>
+</header>
+<footer>
+<div class="info"><div><div class="species">Megaptera novaeangliae</div><h1>Humpback Whale</h1></div>
+<div class="actions">
+<button id="breach" data-icon="wave">触发跃海</button>
+<button id="import" data-icon="music"><span>导入音乐</span></button>
+<input type="file" id="file" accept="audio/*,.wav,.mp3,.flac,.ogg,.aac,.m4a" hidden>
+</div></div>
+<div id="track" hidden><span id="filename"></span><span id="tempo"></span><button id="eject" data-icon="close" title="退出音乐模式"></button>
+<div id="musicVolume"><button id="musicMute" data-icon="sound" title="音乐静音"></button><input id="volume" aria-label="音乐音量" type="range" min="0" max="100" value="80"><output id="volumeOut" for="volume">80%</output></div></div>
+<div id="timeline"><canvas id="waveform" hidden></canvas>
+<input id="progress" type="range" min="0" max="14" step=".001" value="0" aria-label="Timeline">
+</div>
+<div class="bar">
+<div class="transport"><button id="play" title="Play" data-icon="play"></button><button id="reset" title="Restart" data-icon="restart"></button><button id="slow" title="Toggle slow motion" data-icon="clock"><span>1×</span></button><div class="times"><span id="elapsed">00:00</span> <i>/</i> <span id="duration">00:14</span></div></div>
+<div class="hints"><span data-icon="orbit">Drag to orbit</span><span data-icon="mouse">Scroll to zoom</span></div>
+<div class="modes"><button id="camera" data-icon="cam" aria-expanded="false"><span>Cinematic</span><svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5"/></svg></button>
+<section id="options" hidden><button data-icon="cam">Cinematic</button><button data-icon="orbit">Free orbit</button><button data-icon="under">Underwater</button><button data-icon="wave" id="followBoat">跟船视角</button></section></div>
+</div>
+</footer>
+<div id="notice" role="status" hidden></div>
+<button id="restore" hidden>显示控制栏</button>
+<div id="loading">PELAGOS</div>
+<script>/*js*/</script>
+</body>
+</html>

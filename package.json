@@ -1,0 +1,8 @@
+{
+  "name":"tidal-breach",
+  "private":true,
+  "type":"module",
+  "scripts":{"dev":"node serve.mjs","build":"node build.mjs","test":"node verify.mjs"},
+  "dependencies":{"three":"0.180.0"},
+  "devDependencies":{"esbuild":"0.25.12","playwright-core":"1.56.1"}
+}
